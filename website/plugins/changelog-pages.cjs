@@ -1,7 +1,7 @@
 // Generate the English release history at build time; validate the Japanese source.
 const fs = require('node:fs');
 const path = require('node:path');
-const EMPTY_JA = '---\ntitle: 更新履歴\nsidebar_position: 9\n---\n\n# 更新履歴\n\n公開版の変更点を掲載します。\n';
+const EMPTY_JA = '---\ntitle: 更新履歴\nsidebar_position: 1.5\n---\n\n# 更新履歴\n\n公開版の変更点を掲載します。\n';
 
 function versions(text) {
   return [...text.matchAll(/^## \[?(\d+\.\d+\.\d+)\]?[^\n]*$/gm)].map(m => m[1]);
@@ -15,6 +15,21 @@ function releaseBody(text) {
     return match && (Number(match[1]) > 0 || Number(match[2]) >= 6)
       && !/^## [^\n]*\bUnreleased\b/i.test(s);
   }).map(s => s.trim()).join('\n\n');
+}
+
+// CHANGELOG.md is also the text of the GitHub Release, where only a full address shows an image. The page uses the
+// same file from docs/en/img, so the site does not wait for the tag that the address names. The links to the manual
+// are full addresses for the same reason; the page links its own files, so a missing page or section stops the build.
+function localImages(text) {
+  return text.replace(/https:\/\/openfashion-labs\.github\.io\/ac9_cloth_sim\/((?!ja\/)[a-z][a-z\/-]*[a-z])\/(?=[#)])/g, '$1.md')
+    .replace(/https:\/\/raw\.githubusercontent\.com\/openfashion-labs\/ac9_cloth_sim\/v[\d.]+\/docs\/en\/img\//g, 'img/');
+}
+
+// GitHub shows an <iframe> in the Release text as plain characters, so CHANGELOG.md holds only the link to a video.
+// The page gets the player above that link, as on the other pages of the manual.
+function embedVideos(text) {
+  return text.replace(/^\[Watch on YouTube\]\(https:\/\/youtu\.be\/([\w-]{11})\)$/gm, (link, id) =>
+    `<iframe class="manual-video" width="640" height="360" src="https://www.youtube.com/embed/${id}?cc_load_policy=1&amp;cc_lang_pref=en&amp;hl=en&amp;playsinline=1" title="AC9 Cloth Sim release video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>\n\n${link}`);
 }
 
 function checkVersions(english, japanese) {
@@ -74,10 +89,10 @@ function generateChangelogPages(root) {
   checkApproval(source, japanese, !remaining.includes('changelog_owner_approval'));
   checkVersions(english, japanese);
   checkTerms(newestSection(japanese), fs.readFileSync(path.join(root, 'docs/ui_text_catalog.md'), 'utf8'));
-  const page = '---\ntitle: Changelog\nsidebar_position: 9\n---\n\n# Changelog\n\n'
-    + (english || 'Changes in published releases are listed here.') + '\n';
+  const page = '---\ntitle: Changelog\nsidebar_position: 1.5\n---\n\n# Changelog\n\n'
+    + (embedVideos(localImages(english)) || 'Changes in published releases are listed here.') + '\n';
   fs.writeFileSync(path.join(root, 'docs/en/changelog.md'), page);
   return {versions: versions(english)};
 }
 
-module.exports = {newestSection, EMPTY_JA, versions, releaseBody, checkVersions, checkTerms, checkApproval, generateChangelogPages};
+module.exports = {newestSection, EMPTY_JA, versions, releaseBody, localImages, embedVideos, checkVersions, checkTerms, checkApproval, generateChangelogPages};

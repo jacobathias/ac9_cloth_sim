@@ -6,7 +6,7 @@
 ## 置き場所
 アドオン本体（.py・`core/`・`solver/`・`tests/`・`tools/`・`LLM/`・`blender_manifest.toml` など）は `ac9_cloth_sim/` フォルダにある。
 このファイルの中のパスは、断りのない限りそのフォルダからの相対。リポジトリの直下には README・LICENSE・CHANGELOG・CONTRIBUTING・
-このファイル・`docs/`・`website/`（ドキュメントのサイト）・`.github/`・`.gitleaks.toml`・`RELEASE_STATUS.md` だけを置く（GitHub の最初の画面で README がすぐ見えるように）。直下に .py を足すと
+このファイル・`docs/`・`website/`（ドキュメントのサイト）・`.github/`・`.gitleaks.toml` だけを置く（GitHub の最初の画面で README がすぐ見えるように）。直下に .py を足すと
 `tests/test_repo_layout.py` が落ちる。`ac9_cloth_sim/LICENSE` は直下の `LICENSE` の写し（配布 ZIP に入れるため）。
 
 ## 何のアドオンか
@@ -90,7 +90,7 @@
   「〜と同じ動き」「〜に合わせた値」のように他社製品と比べる書き方は、例外に入らない。
 - **画面に出る文字（`description`・`bl_label`・`report`・オペレーターの docstring・`i18n_ja.py`）に、開発中のメモを入れない**
   （日付、`(TEST …)`、レビューの名前、社内の記録の ID）。試験中の機能だと伝えたいときは「a test feature」とだけ書く。
-- **利用者向けの文言（画面・README・docs）に、開発者のパソコンで測った時間を書かない。** 「少し待ちます」「パソコンによって変わります」。
+- **利用者向けの文言（画面・README・docs）に、開発者の PC で測った時間を書かない。** 「少し待ちます」「服の頂点数や PC のスペックによって変わります」。更新履歴の前の版との比較は例外で、服の頂点数を添える。
   コメントに実測を残すのはよい。
 - ソースのコメントにある `DECISIONS <id>`・`RESULT_*`・`experiments/…` などは、開発元の社内の記録を指す（外からは読めない）。
   設計の理由をたどる手がかりとして残してある。新しく書くときは、理由そのものをコメントに書き、ID は添えるだけにする。
